@@ -1,0 +1,12 @@
+{
+  "updatedAt": "2026-12-24",
+  "ads": [
+    {
+      "id": "sponsor-1",
+      "brand": "UrbanLoom.example",
+      "tagline": "50% OFF Winter Hoodies — Limited Drop",
+      "url": "https://example.com",
+      "color": "#ffe45e"
+    }
+  ]
+}

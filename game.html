@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RUBOUT — Continuous Chalkboard Runner</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+    body {
+      background: #0a100d;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      font-family: "Chalkboard SE", "Comic Sans MS", "Bradley Hand", cursive, sans-serif;
+      color: #e8efe8;
+      overflow: hidden;
+    }
+    .board-frame {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      background: #14221c;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      cursor: crosshair;
+    }
+    .menu-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(12, 22, 18, 0.84);
+      backdrop-filter: blur(3px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      padding: 24px;
+      text-align: center;
+    }
+    .menu-overlay.hidden {
+      display: none;
+    }
+    .menu-title {
+      font-size: clamp(46px, 7vw, 84px);
+      color: #ffffff;
+      letter-spacing: 3px;
+      text-shadow: 0 0 18px rgba(255, 255, 255, 0.25);
+      margin-bottom: 6px;
+    }
+    .menu-sub {
+      font-size: clamp(16px, 2vw, 22px);
+      color: #ffe45e;
+      margin-bottom: 28px;
+    }
+    .menu-buttons {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .chalk-btn {
+      background: transparent;
+      color: #ffffff;
+      border: 3px dashed #ffe45e;
+      border-radius: 8px;
+      padding: 14px 36px;
+      font-family: inherit;
+      font-size: 24px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.15s;
+    }
+    .chalk-btn:hover {
+      background: rgba(255, 228, 94, 0.15);
+      transform: scale(1.04);
+    }
+    .chalk-btn.secondary {
+      border-color: #56d6ff;
+      color: #56d6ff;
+      font-size: 20px;
+      padding: 14px 26px;
+    }
+    .controls-panel {
+      max-width: 780px;
+      font-size: 15px;
+      color: #cfe0d6;
+      line-height: 2.1;
+      border: 2px dashed rgba(255, 255, 255, 0.22);
+      border-radius: 10px;
+      padding: 14px 24px;
+      background: rgba(20, 34, 28, 0.65);
+    }
+    .controls-panel span {
+      display: inline-block;
+      margin: 0 5px;
+      padding: 1px 8px;
+      border: 1px dashed rgba(255, 255, 255, 0.35);
+      border-radius: 4px;
+      color: #ffffff;
+    }
+    .ad-card {
+      margin-top: 8px;
+      padding: 10px 20px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      max-width: 520px;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.15s;
+    }
+    .ad-card:hover {
+      transform: scale(1.02);
+      background: rgba(255, 228, 94, 0.1);
+    }
+    .ad-label {
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      color: #9bb0a5;
+      text-transform: uppercase;
+    }
+    .ad-tagline {
+      font-size: 19px;
+      color: #ffe45e;
+      margin: 4px 0 2px;
+    }
+    .ad-brand {
+      font-size: 13px;
+      color: #56d6ff;
+    }
+    .pause-pill {
+      position: absolute;
+      bottom: 14px;
+      right: 16px;
+      z-index: 5;
+      background: rgba(14, 24, 20, 0.65);
+      border: 1.5px dashed rgba(255, 255, 255, 0.35);
+      color: #e8efe8;
+      border-radius: 6px;
+      padding: 5px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .pause-pill:hover {
+      border-color: #ffe45e;
+      color: #ffe45e;
+    }
+  </style>
+</head>
+<body>
+  <div class="board-frame">
+    <canvas id="game" width="1280" height="720"></canvas>
+    <button id="pauseBtn" class="pause-pill" title="Pause (P / Esc)">⏸ Pause (Esc)</button>
+    <div id="menuOverlay" class="menu-overlay hidden">
+      <div class="menu-title">RUBOUT</div>
+      <div id="menuSub" class="menu-sub">Paused</div>
+      <div class="menu-buttons">
+        <button id="primaryBtn" class="chalk-btn">RESUME</button>
+      </div>
+      <div id="adCard" class="ad-card" title="Click to open offer">
+        <div class="ad-label">Chalkboard Sponsor</div>
+        <div id="adTagline" class="ad-tagline">50% OFF Winter Hoodies — Limited Drop</div>
+        <div id="adBrand" class="ad-brand">UrbanLoom.example ↗</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

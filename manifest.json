@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "RUBOUT — Offline Chalkboard Game",
+  "version": "1.0.0",
+  "description": "Replaces Chrome's offline screen with RUBOUT, a 40-level hand-drawn chalkboard demon platformer.",
+  "permissions": ["webNavigation", "tabs", "storage", "alarms"],
+  "host_permissions": ["https://raw.githubusercontent.com/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Play RUBOUT (Chalkboard Game)",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  }
+}
