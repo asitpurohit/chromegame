@@ -2,11 +2,11 @@
   "updatedAt": "2026-12-24",
   "ads": [
     {
-      "id": "sponsor-1",
-      "brand": "UrbanLoom.example",
-      "tagline": "50% OFF Winter Hoodies — Limited Drop",
-      "url": "https://example.com",
-      "color": "#ffe45e"
+      "id": "metamotion-si",
+      "brand": "metamotion.in",
+      "tagline": "MetaMotion — A Superintelligent (SI) Network for Students",
+      "url": "https://metamotion.in",
+      "color": "#56d6ff"
     }
   ]
 }

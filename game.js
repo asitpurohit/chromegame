@@ -299,8 +299,7 @@ const canvas = document.getElementById("game");
     // Live Ad Cache (fetches from GitHub when online, works offline from cache)
     const AD_FEED_URL = "https://raw.githubusercontent.com/asitpurohit/chromegame/main/ads.json";
     const DEFAULT_ADS = [
-      { brand: "UrbanLoom.example", tagline: "50% OFF Winter Hoodies", url: "https://example.com", color: "#ffe45e" },
-      { brand: "StudySpark.example", tagline: "Free AI Flashcards for Exams", url: "https://example.com", color: "#56d6ff" }
+      { brand: "metamotion.in", tagline: "MetaMotion — A Superintelligent (SI) Network for Students", url: "https://metamotion.in", color: "#56d6ff" }
     ];
     let cachedAds = JSON.parse(localStorage.getItem("rubout_ads") || "null") || DEFAULT_ADS;
     let activeAdIdx = 0;
