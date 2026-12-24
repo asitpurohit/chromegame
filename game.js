@@ -1274,7 +1274,7 @@ const canvas = document.getElementById("game");
         const alpha = Math.min(0.65, b.life / 3.5);
         ctx.save();
         ctx.globalAlpha = alpha;
-        chalkStroke(a.x - camX, a.y, b.x - camX, b.y, b.onGround ? "soft" : "yellow", 0.75, 0.9, i);
+        chalkStroke(a.x - camX, a.y, b.x - camX, b.y, "white", 0.75, 0.9, i);
         ctx.restore();
       }
       drawPlayer(player.x, player.y);
