@@ -9,6 +9,9 @@ const canvas = document.getElementById("game");
     // Web Audio API
     // -------------------------------------------------------------------------
     let audioCtx = null;
+    let chalkSlideBuffer = null;
+    let chalkSlideLoading = false;
+    let slideCooldown = 0;
     let musicMuted = false;
     let musicStep = 0;
     let musicTimer = 0;
@@ -19,6 +22,26 @@ const canvas = document.getElementById("game");
         if (AC) audioCtx = new AC();
       }
       if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      if (audioCtx && !chalkSlideBuffer && !chalkSlideLoading) {
+        chalkSlideLoading = true;
+        fetch("chalk_slide.mp3")
+          .then(r => r.arrayBuffer())
+          .then(buf => audioCtx.decodeAudioData(buf))
+          .then(decoded => { chalkSlideBuffer = decoded; })
+          .catch(() => {});
+      }
+    }
+
+    function playChalkSlide(vol = 0.24) {
+      if (!audioCtx || !chalkSlideBuffer || musicMuted) return;
+      const src = audioCtx.createBufferSource();
+      src.buffer = chalkSlideBuffer;
+      src.playbackRate.value = 0.95 + Math.random() * 0.14;
+      const g = audioCtx.createGain();
+      g.gain.value = vol;
+      src.connect(g);
+      g.connect(audioCtx.destination);
+      src.start(0);
     }
 
     function playNote(freq, dur, type = "triangle", vol = 0.05, slideTo = null) {
@@ -368,6 +391,7 @@ const canvas = document.getElementById("game");
     const projectiles = [];
     const enemyProjectiles = [];
     const particles = [];
+    const trailPoints = [];
 
     let activeBoss = null; // Roaming/arena boss spawned continuously every 5th level!
 
@@ -554,6 +578,7 @@ const canvas = document.getElementById("game");
       projectiles.length = 0;
       enemyProjectiles.length = 0;
       particles.length = 0;
+      trailPoints.length = 0;
 
       generateNextZone();
       generateNextZone();
@@ -699,6 +724,7 @@ const canvas = document.getElementById("game");
       if (player.invuln > 0) player.invuln -= dt;
       if (player.shootFlash > 0) player.shootFlash -= dt;
       if (player.cooldownShoot > 0) player.cooldownShoot -= dt;
+      if (slideCooldown > 0) slideCooldown -= dt;
       if (player.gunBoostTimer > 0) {
         player.gunBoostTimer -= dt;
         if (player.gunBoostTimer <= 0) {
@@ -714,13 +740,29 @@ const canvas = document.getElementById("game");
       if (move !== 0) {
         player.facing = move;
         player.runPhase += dt * 13;
-        if (player.onGround && Math.random() < 0.25) spawnParticles(player.x, player.y, "#dce5dd", 1, 50, 2);
+        if (player.onGround) {
+          if (Math.random() < 0.25) spawnParticles(player.x, player.y, "#dce5dd", 1, 50, 2);
+          if (slideCooldown <= 0) {
+            playChalkSlide(0.22);
+            slideCooldown = 0.34;
+          }
+        }
       }
       player.vy += 1550 * dt;
 
       const prevY = player.y;
       player.x += player.vx * dt;
       player.y += player.vy * dt;
+
+      // Record drawn chalk walk & jump path
+      const lastPt = trailPoints[trailPoints.length - 1];
+      if (!lastPt || Math.hypot(player.x - lastPt.x, player.y - lastPt.y) > 14) {
+        trailPoints.push({ x: player.x, y: player.y - 2, onGround: player.onGround, life: 3.5 });
+      }
+      for (let i = trailPoints.length - 1; i >= 0; i--) {
+        trailPoints[i].life -= dt;
+        if (trailPoints[i].life <= 0) trailPoints.splice(i, 1);
+      }
 
       // Keep player inside camera left edge or active boss arena
       const leftBound = activeBoss ? activeBoss.arenaX : Math.max(30, camX + 20);
@@ -1222,6 +1264,17 @@ const canvas = document.getElementById("game");
       }
 
       drawBoss();
+      // Draw fading chalk walk & jump arc trail behind player
+      for (let i = 1; i < trailPoints.length; i++) {
+        const a = trailPoints[i - 1];
+        const b = trailPoints[i];
+        if (Math.hypot(b.x - a.x, b.y - a.y) > 70) continue;
+        const alpha = Math.min(0.65, b.life / 3.5);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        chalkStroke(a.x - camX, a.y, b.x - camX, b.y, b.onGround ? "soft" : "yellow", 0.75, 0.9, i);
+        ctx.restore();
+      }
       drawPlayer(player.x, player.y);
 
       if (state === "gameover") {
