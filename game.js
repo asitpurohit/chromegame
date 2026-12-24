@@ -38,10 +38,12 @@ const canvas = document.getElementById("game");
       src.buffer = chalkSlideBuffer;
       src.playbackRate.value = 0.95 + Math.random() * 0.14;
       const g = audioCtx.createGain();
-      g.gain.value = vol;
+      g.gain.setValueAtTime(vol, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.34);
       src.connect(g);
       g.connect(audioCtx.destination);
-      src.start(0);
+      const offset = Math.random() * Math.max(0, chalkSlideBuffer.duration - 0.4);
+      src.start(0, offset, 0.35);
     }
 
     function playNote(freq, dur, type = "triangle", vol = 0.05, slideTo = null) {
